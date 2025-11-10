@@ -1,95 +1,37 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Services;
 
 use App\Models\ProdutoLiviero;
-use Illuminate\Http\Request;
 
-class ProdutoController extends Controller
+class ProdutoService
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
+    public function getAllProdutos()
     {
-        $produtos = ProdutoLiviero::all();
-        return view('produtos.index', compact('produtos'));
+        return ProdutoLiviero::all();
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
+    public function storeProduto($data)
     {
-        return view('produtos.create');
+        return ProdutoLiviero::create($data);
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
+    public function getProdutoById($id)
     {
-        $request->validate([
-        'nome' => 'required|max:150',
-        'marca' => 'nullable|string',
-        'tamanho' => 'nullable|string',
-        'cor' => 'nullable|string',
-        'quantidade' => 'required|integer|min:0',
-        ]);
-
-        ProdutoLiviero::create($request->all());
-
-        return redirect()->route('produtos.index')
-                         ->with('success', 'Produto cadastrado com sucesso!');
+        return ProdutoLiviero::findOrFail($id);
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show($id)
+    public function updateProduto($id, $data)
     {
         $produto = ProdutoLiviero::findOrFail($id);
-        return view('produtos.show', compact('produto'));
+        $produto->update($data);
+        return $produto;
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit($id)
-    {
-        $produto = ProdutoLiviero::findOrFail($id);
-        return view('produtos.edit', compact('produto'));
-    }
-
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, $id)
-    {
-        $request->validate([
-        'nome' => 'required|max:150',
-        'marca' => 'nullable|string',
-        'tamanho' => 'nullable|string',
-        'cor' => 'nullable|string',
-        'quantidade' => 'required|integer|min:0',
-        ]);
-
-        $produto = ProdutoLiviero::findOrFail($id);
-        $produto->update($request->all());
-
-        return redirect()->route('produtos.index')
-                         ->with('success', 'Produto atualizado com sucesso!');
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy($id)
+    public function deleteProduto($id)
     {
         $produto = ProdutoLiviero::findOrFail($id);
         $produto->delete();
-
-        return redirect()->route('produtos.index')
-                         ->with('success', 'Produto excluído com sucesso!');
+        return true;
     }
 }
